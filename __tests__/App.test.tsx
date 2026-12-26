@@ -1,13 +1,9 @@
-/**
- * @format
- */
-
 import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
+import ReactTestRenderer, { act } from 'react-test-renderer';
 import App from '../App';
 
-test('renders correctly', async () => {
-  await ReactTestRenderer.act(() => {
+test('renders App without crashing', async () => {
+  await act(async () => {
     ReactTestRenderer.create(<App />);
   });
 });
