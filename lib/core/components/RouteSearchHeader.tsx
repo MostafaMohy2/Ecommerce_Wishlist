@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  I18nManager,
   Image,
   Pressable,
   StyleSheet,
@@ -7,186 +8,234 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { AppAssets } from '../constants/AppAssets';
-import { t } from '../l10n/i18n';
 import {
   AppColors,
   AppComponentTokens,
-  AppFontScaling,
   AppIconSizes,
+  AppOpacity,
   AppRadii,
   AppSpacing,
   AppTouchTargets,
   AppTypography,
 } from '../theme/AppTheme';
-import { AppFormatters } from '../utils/AppFormatters';
 
 export interface RouteSearchHeaderProps {
-  readonly searchQuery: string;
-  readonly onChangeSearchQuery: (query: string) => void;
-  readonly onSubmitSearch?: () => void;
-  readonly onPressCart?: () => void;
-  readonly cartCount?: number;
-  readonly placeholder?: string;
-  readonly showLogo?: boolean;
-  readonly testIDPrefix?: string;
+  searchQuery?: string;
+  onChangeSearchQuery?: (text: string) => void;
+  onSubmitSearch?: () => void;
+  onClearSearch?: () => void;
+  onPressCart?: () => void;
+  cartCount?: number;
+  onPressBack?: () => void;
+  backTestID?: string;
+  placeholder?: string;
+  showLogo?: boolean;
+  editable?: boolean;
+  testID?: string;
 }
 
-export function RouteSearchHeader({
-  searchQuery,
-  onChangeSearchQuery,
-  onSubmitSearch,
-  onPressCart,
-  cartCount = 0,
-  placeholder = t('common.searchPlaceholder'),
-  showLogo = true,
-  testIDPrefix = 'header',
-}: RouteSearchHeaderProps) {
-  const badgeLabel = AppFormatters.formatBadgeCount(cartCount);
-  const tokens = AppComponentTokens.searchHeader;
-
-  return (
-    <View style={styles.container}>
-      {showLogo ? (
-        <Image
-          source={AppAssets.routeLogoBlue}
-          resizeMode="contain"
-          accessibilityLabel={t('common.brandName')}
-          style={styles.logo}
-        />
-      ) : null}
-      <View style={styles.row}>
-        <View style={styles.searchPill}>
-          <Ionicons
-            name="search-outline"
-            size={AppIconSizes.lg}
-            color={tokens.iconColor}
-            style={styles.searchIcon}
-          />
-          <TextInput
-            testID={`${testIDPrefix}.input.search`}
-            value={searchQuery}
-            onChangeText={onChangeSearchQuery}
-            onSubmitEditing={onSubmitSearch}
-            placeholder={placeholder}
-            placeholderTextColor={tokens.placeholderColor}
-            accessibilityLabel={t('common.searchLabel')}
-            returnKeyType="search"
-            autoCapitalize="none"
-            maxFontSizeMultiplier={AppFontScaling.cappedCard}
-            style={styles.input}
-          />
-          {searchQuery.length > 0 ? (
-            <Pressable
-              testID={`${testIDPrefix}.button.clearSearch`}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.clearSearch')}
-              hitSlop={AppTouchTargets.hitSlopIcon24}
-              onPress={() => onChangeSearchQuery('')}
-              style={styles.clearButton}
-            >
-              <Ionicons
-                name="close-circle"
-                size={AppIconSizes.lg}
-                color={AppColors.textSecondary}
-              />
-            </Pressable>
-          ) : null}
-        </View>
-        <Pressable
-          testID={`${testIDPrefix}.button.cart`}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.cartWithCount', { count: cartCount })}
-          onPress={onPressCart}
-          style={styles.cartButton}
-        >
-          <Ionicons
-            name="cart-outline"
-            size={AppIconSizes.xl}
-            color={tokens.iconColor}
-          />
-          {badgeLabel ? (
-            <View testID={`${testIDPrefix}.cart.badge`} style={styles.badge}>
-              <Text
-                maxFontSizeMultiplier={AppFontScaling.cappedNav}
-                style={styles.badgeText}
-              >
-                {badgeLabel}
-              </Text>
-            </View>
-          ) : null}
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
-const tokens = AppComponentTokens.searchHeader;
+const SEARCH_HEADER_TOKENS = AppComponentTokens.searchHeader;
+const LOGO_HEIGHT = 28;
+const LOGO_WIDTH = 92;
+const BADGE_MIN_SIZE = 18;
 
 const styles = StyleSheet.create({
+  safeArea: {
+    backgroundColor: SEARCH_HEADER_TOKENS.backgroundColor,
+  },
   container: {
-    backgroundColor: tokens.backgroundColor,
+    backgroundColor: SEARCH_HEADER_TOKENS.backgroundColor,
     paddingHorizontal: AppSpacing.screenGutter,
     paddingTop: AppSpacing.xs,
     paddingBottom: AppSpacing.sm,
+    gap: AppSpacing.sm,
   },
   logo: {
-    width: 68,
-    height: 24,
-    marginBottom: AppSpacing.xs,
+    height: LOGO_HEIGHT,
+    width: LOGO_WIDTH,
     alignSelf: 'flex-start',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: AppSpacing.xs,
   },
-  searchPill: {
+  iconButton: {
+    width: AppTouchTargets.minSize,
+    height: AppTouchTargets.minSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconButtonPressed: {
+    opacity: AppOpacity.pressed,
+  },
+  backIconRtl: {
+    transform: [{ scaleX: -1 }],
+  },
+  inputContainer: {
     flex: 1,
+    minHeight: AppTouchTargets.minSize,
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: AppTouchTargets.minSize,
-    borderRadius: tokens.inputRadius,
-    borderWidth: tokens.inputBorderWidth,
-    borderColor: tokens.inputBorderColor,
-    backgroundColor: AppColors.surface,
-    paddingHorizontal: AppSpacing.md,
-  },
-  searchIcon: {
-    marginEnd: AppSpacing.xs,
+    borderRadius: SEARCH_HEADER_TOKENS.inputRadius,
+    borderColor: SEARCH_HEADER_TOKENS.inputBorderColor,
+    borderWidth: SEARCH_HEADER_TOKENS.inputBorderWidth,
+    paddingHorizontal: AppSpacing.sm,
+    gap: AppSpacing.xs,
+    backgroundColor: SEARCH_HEADER_TOKENS.backgroundColor,
   },
   input: {
     flex: 1,
     ...AppTypography.bodyMedium,
-    color: tokens.textColor,
+    color: SEARCH_HEADER_TOKENS.textColor,
     paddingVertical: AppSpacing.xs,
-    textAlign: 'auto',
+    textAlign: I18nManager.isRTL ? 'right' : 'left',
   },
   clearButton: {
-    marginStart: AppSpacing.xs,
-  },
-  cartButton: {
-    minWidth: AppTouchTargets.minSize,
-    minHeight: AppTouchTargets.minSize,
     alignItems: 'center',
     justifyContent: 'center',
-    marginStart: AppSpacing.xs,
   },
-  badge: {
+  cartBadge: {
     position: 'absolute',
     top: AppSpacing.xxs,
     end: AppSpacing.xxs,
-    minWidth: 18,
-    height: 18,
+    minWidth: BADGE_MIN_SIZE,
+    height: BADGE_MIN_SIZE,
     borderRadius: AppRadii.pill,
     backgroundColor: AppColors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: AppSpacing.xxs,
   },
-  badgeText: {
+  cartBadgeText: {
     ...AppTypography.caption,
     color: AppColors.textInverse,
-    fontVariant: ['tabular-nums'],
   },
 });
+
+export function RouteSearchHeader({
+  searchQuery = '',
+  onChangeSearchQuery,
+  onSubmitSearch,
+  onClearSearch,
+  onPressCart,
+  cartCount,
+  onPressBack,
+  backTestID = 'header.button.back',
+  placeholder = 'what do you search for?',
+  showLogo = true,
+  editable = true,
+  testID = 'routeSearchHeader',
+}: RouteSearchHeaderProps) {
+  const hasQuery = searchQuery.length > 0;
+
+  return (
+    <SafeAreaView edges={['top']} style={styles.safeArea} testID={testID}>
+      <View style={styles.container}>
+        {showLogo ? (
+          <Image
+            source={AppAssets.routeLogoBlue}
+            style={styles.logo}
+            resizeMode="contain"
+            accessible={false}
+          />
+        ) : null}
+
+        <View style={styles.row}>
+          {onPressBack ? (
+            <Pressable
+              testID={backTestID}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+              onPress={onPressBack}
+              style={({ pressed }) => [
+                styles.iconButton,
+                pressed && styles.iconButtonPressed,
+              ]}
+            >
+              <Ionicons
+                name="arrow-back"
+                size={AppIconSizes.lg}
+                color={SEARCH_HEADER_TOKENS.iconColor}
+                style={I18nManager.isRTL ? styles.backIconRtl : undefined}
+              />
+            </Pressable>
+          ) : null}
+
+          <View style={styles.inputContainer}>
+            <Ionicons
+              name="search-outline"
+              size={AppIconSizes.md}
+              color={SEARCH_HEADER_TOKENS.iconColor}
+              accessible={false}
+            />
+            <TextInput
+              testID="header.input.search"
+              accessibilityRole="search"
+              accessibilityLabel="Search products"
+              value={searchQuery}
+              onChangeText={onChangeSearchQuery}
+              onSubmitEditing={onSubmitSearch}
+              placeholder={placeholder}
+              placeholderTextColor={SEARCH_HEADER_TOKENS.placeholderColor}
+              style={styles.input}
+              returnKeyType="search"
+              autoCapitalize="none"
+              autoCorrect={false}
+              editable={editable}
+              allowFontScaling
+            />
+            {hasQuery && onClearSearch ? (
+              <Pressable
+                testID="header.button.clearSearch"
+                hitSlop={AppTouchTargets.hitSlopIcon24}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                onPress={onClearSearch}
+                style={({ pressed }) => [
+                  styles.clearButton,
+                  pressed && styles.iconButtonPressed,
+                ]}
+              >
+                <Ionicons
+                  name="close-circle"
+                  size={AppIconSizes.sm}
+                  color={AppColors.textSecondary}
+                />
+              </Pressable>
+            ) : null}
+          </View>
+
+          <Pressable
+            testID="header.button.cart"
+            accessibilityRole="button"
+            accessibilityLabel="Open cart"
+            onPress={onPressCart}
+            style={({ pressed }) => [
+              styles.iconButton,
+              pressed && styles.iconButtonPressed,
+            ]}
+          >
+            <Ionicons
+              name="cart-outline"
+              size={AppIconSizes.xl}
+              color={SEARCH_HEADER_TOKENS.iconColor}
+            />
+            {typeof cartCount === 'number' && cartCount > 0 ? (
+              <View style={styles.cartBadge} testID="header.badge.cartCount">
+                <Text style={styles.cartBadgeText} allowFontScaling={false}>
+                  {cartCount}
+                </Text>
+              </View>
+            ) : null}
+          </Pressable>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+export default RouteSearchHeader;

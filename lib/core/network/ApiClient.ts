@@ -1,109 +1,107 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
-import { LocalStorage } from '../local/LocalStorage';
-import { AppLogger } from '../logger/AppLogger';
+import { getItem, removeItem } from '../local/LocalStorage';
+import { resetToLogin } from '../navigation/navigationRef';
+import { Toaster } from '../utils/Toaster';
 import { ErrorParser } from './ErrorParser';
 
-export const API_BASE_URL = 'https://ecommerce.routemisr.com';
-const API_TIMEOUT_MS = 30000;
-
-const PUBLIC_PATHS = [
+const AUTH_WHITELIST_PATHS = [
   '/api/v1/auth/signin',
   '/api/v1/auth/signup',
-  '/api/v1/products',
-];
+  '/api/v1/auth/forgotPasswords',
+  '/api/v1/auth/verifyResetCode',
+  '/api/v1/auth/resetPassword',
+] as const;
 
-type UnauthorizedHandler = () => void | Promise<void>;
+const REDACTED_KEYS = new Set([
+  'token',
+  'authorization',
+  'password',
+  'repassword',
+  'resetcode',
+]);
 
-let unauthorizedHandler: UnauthorizedHandler | null = null;
-let isHandlingUnauthorized = false;
-
-export function setUnauthorizedHandler(
-  handler: UnauthorizedHandler | null,
-): void {
-  unauthorizedHandler = handler;
-  if (!handler) {
-    isHandlingUnauthorized = false;
-  }
-}
-
-export function resetUnauthorizedGuard(): void {
-  isHandlingUnauthorized = false;
-}
-
-function isPublicPath(url?: string): boolean {
+export function isAuthWhitelisted(url?: string): boolean {
   if (!url) {
     return false;
   }
-  return PUBLIC_PATHS.some(path => url.includes(path));
+  return AUTH_WHITELIST_PATHS.some(path => url.includes(path));
 }
 
-async function attachTokenHeader(
-  config: InternalAxiosRequestConfig,
-): Promise<InternalAxiosRequestConfig> {
-  if (isPublicPath(config.url)) {
-    return config;
+export function redactSensitiveFields(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(redactSensitiveFields);
   }
-  const token = await LocalStorage.getToken();
-  if (token) {
-    config.headers.token = token;
+  if (typeof value === 'object' && value !== null) {
+    const result: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value)) {
+      if (REDACTED_KEYS.has(key.toLowerCase())) {
+        result[key] = '[REDACTED]';
+      } else {
+        result[key] = redactSensitiveFields(entry);
+      }
+    }
+    return result;
   }
-  return config;
+  return value;
 }
 
-function notifyUnauthorized(): void {
-  if (!unauthorizedHandler || isHandlingUnauthorized) {
-    return;
-  }
-  isHandlingUnauthorized = true;
-  Promise.resolve(unauthorizedHandler()).finally(() => {
-    isHandlingUnauthorized = false;
-  });
-}
-
-export const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  timeout: API_TIMEOUT_MS,
-  headers: {
-    'Content-Type': 'application/json',
-    Accept: 'application/json',
-  },
+const api = axios.create({
+  baseURL: 'https://ecommerce.routemisr.com',
+  timeout: 100000,
+  headers: { 'Content-Type': 'application/json' },
 });
 
-apiClient.interceptors.request.use(
-  async config => {
-    const nextConfig = await attachTokenHeader(config);
-    AppLogger.d('ApiClient', `-> ${nextConfig.method?.toUpperCase()}`, {
-      url: nextConfig.url,
-    });
-    return nextConfig;
+api.interceptors.request.use(
+  async (config: InternalAxiosRequestConfig) => {
+    if (!isAuthWhitelisted(config.url)) {
+      const token: unknown = await getItem('token');
+      if (typeof token === 'string' && token.length > 0) {
+        config.headers.token = token;
+      }
+    }
+
+    if (__DEV__) {
+      console.log(
+        `[API Request] ${config.method?.toUpperCase()} ${config.url}`,
+      );
+    }
+    return config;
   },
   error => Promise.reject(ErrorParser.parse(error)),
 );
 
-apiClient.interceptors.response.use(
+api.interceptors.response.use(
   response => {
-    const data = response.data as
-      | { statusMsg?: unknown; status?: unknown }
-      | undefined;
-    if (data?.statusMsg === 'fail' || data?.status === 'fail') {
-      const appError = ErrorParser.parse(data);
-      AppLogger.w('ApiClient', 'business fail', {
-        url: response.config.url,
-        message: appError.message,
-      });
-      return Promise.reject(appError);
+    const body = response.data as { statusMsg?: string } | undefined;
+    if (body?.statusMsg === 'fail') {
+      return Promise.reject(ErrorParser.parse(body));
+    }
+
+    if (__DEV__) {
+      console.log(`[API Response] ${response.status} ${response.config.url}`);
     }
     return response;
   },
-  error => {
+  async error => {
+    const requestUrl = (error as { config?: { url?: string } })?.config?.url;
+    const isWhitelisted = isAuthWhitelisted(requestUrl);
     const appError = ErrorParser.parse(error);
-    AppLogger.e('ApiClient', 'response error', {
-      kind: appError.kind,
-      message: appError.message,
-    });
-    if (appError.kind === 'loginRequired') {
-      notifyUnauthorized();
+
+    if (__DEV__) {
+      console.log(
+        `[API Response Error] ${appError.kind} ${requestUrl ?? ''}`,
+        appError.message,
+      );
     }
+
+    if (appError.kind === 'loginRequired' && !isWhitelisted) {
+      await removeItem('token');
+      Toaster.showError(appError.message);
+      resetToLogin();
+    }
+
     return Promise.reject(appError);
   },
 );
+
+export default api;

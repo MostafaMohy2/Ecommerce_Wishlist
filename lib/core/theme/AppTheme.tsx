@@ -52,6 +52,12 @@ export const AppComponentTokens = {
     borderWidth: AppBorderWidths.medium,
     floatingHeartSize: 30,
     addFabSize: 30,
+    horizontalWidth: 168,
+    imageHeight: 128,
+  },
+  categoryCircle: {
+    itemWidth: 88,
+    avatarSize: 84,
   },
   categoryRail: {
     backgroundColor: AppColors.surfaceTint,
@@ -75,21 +81,17 @@ export const AppComponentTokens = {
 } as const;
 
 export const AppTheme = StyleSheet.create({
-  authScreen: {
-    flex: 1,
-    backgroundColor: AppColors.primary,
-  },
-  commerceScreen: {
-    flex: 1,
-    backgroundColor: AppColors.surface,
-  },
   titleLarge: {
     ...AppTypography.titleLarge,
+    color: AppColors.textInverse,
+  },
+  titleSmall: {
+    ...AppTypography.titleSmall,
     color: AppColors.textPrimary,
   },
   bodyLarge: {
     ...AppTypography.bodyLarge,
-    color: AppColors.textPrimary,
+    color: AppColors.textInverse,
   },
   bodyMedium: {
     ...AppTypography.bodyMedium,
@@ -97,6 +99,14 @@ export const AppTheme = StyleSheet.create({
   },
   bodySmall: {
     ...AppTypography.bodySmall,
-    color: AppColors.textSecondary,
+    color: AppColors.textInverse,
+  },
+  authScreen: {
+    flex: 1,
+    backgroundColor: AppColors.primary,
+  },
+  commerceScreen: {
+    flex: 1,
+    backgroundColor: AppColors.surface,
   },
 });

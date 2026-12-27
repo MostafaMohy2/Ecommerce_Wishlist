@@ -1,87 +1,37 @@
 {
   "common": {
-    "brandName": "روت",
-    "searchPlaceholder": "عمّ تبحث؟",
-    "searchLabel": "ابحث عن المنتجات",
-    "clearSearch": "مسح البحث",
-    "cartWithCount": "سلة التسوق، {{count}} عناصر",
-    "loading": "جارٍ التحميل",
-    "retry": "إعادة المحاولة"
-  },
-  "tabs": {
-    "home": "الرئيسية",
-    "categories": "الفئات",
-    "wishlist": "المفضلة",
-    "account": "حسابي"
-  },
-  "auth": {
-    "welcomeBack": "أهلاً بك مجدداً في روت",
-    "signInSubtitle": "يرجى تسجيل الدخول بالبريد الإلكتروني",
-    "createAccountTitle": "إنشاء حساب",
-    "emailLabel": "البريد الإلكتروني",
-    "emailPlaceholder": "أدخل بريدك الإلكتروني",
-    "passwordLabel": "كلمة المرور",
-    "passwordPlaceholder": "أدخل كلمة المرور",
-    "fullNameLabel": "الاسم الكامل",
-    "fullNamePlaceholder": "أدخل اسمك الكامل",
-    "phoneLabel": "رقم الهاتف",
-    "phonePlaceholder": "أدخل رقم هاتفك",
-    "loginButton": "تسجيل الدخول",
-    "signUpButton": "إنشاء حساب",
-    "createAccount": "ليس لديك حساب؟ أنشئ حساباً",
-    "alreadyHaveAccount": "لديك حساب بالفعل؟ تسجيل الدخول",
-    "showPassword": "إظهار كلمة المرور",
-    "hidePassword": "إخفاء كلمة المرور",
-    "loginSuccess": "أهلاً بك مجدداً!",
-    "registerSuccess": "تم إنشاء الحساب بنجاح",
-    "errors": {
-      "emailRequired": "البريد الإلكتروني مطلوب",
-      "emailInvalid": "أدخل بريداً إلكترونياً صحيحاً",
-      "passwordRequired": "كلمة المرور مطلوبة",
-      "passwordInvalid": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
-      "fullNameRequired": "الاسم الكامل مطلوب",
-      "fullNameInvalid": "يجب أن يكون الاسم 3 أحرف على الأقل",
-      "phoneRequired": "رقم الهاتف مطلوب",
-      "phoneInvalid": "أدخل رقم هاتف مصري صحيح"
-    }
-  },
-  "home": {
-    "emptySearchTitle": "لا توجد منتجات مطابقة",
-    "emptySearchSubtitle": "جرّب كلمة بحث أخرى أو امسح البحث.",
-    "emptyTitle": "لا توجد منتجات حالياً",
-    "emptySubtitle": "تحقق قريباً من أحدث المنتجات.",
-    "clearSearch": "مسح البحث",
-    "review": "التقييم ({{rating}})",
-    "addToWishlist": "إضافة {{title}} إلى المفضلة",
-    "removeFromWishlist": "إزالة {{title}} من المفضلة",
-    "addToCart": "إضافة {{title}} إلى السلة"
-  },
-  "wishlist": {
-    "addToCart": "أضف إلى السلة",
-    "removeItem": "إزالة {{title}} من المفضلة",
-    "added": "تمت الإضافة إلى المفضلة",
-    "removed": "تمت الإزالة من المفضلة",
-    "emptyTitle": "قائمة المفضلة فارغة",
-    "emptySubtitle": "احفظ المنتجات التي تعجبك للرجوع إليها بسهولة لاحقاً.",
-    "exploreProducts": "استكشف المنتجات",
-    "emptySearchTitle": "لا توجد نتائج مطابقة في المفضلة",
-    "emptySearchSubtitle": "جرّب كلمة بحث أخرى أو امسح البحث.",
-    "clearSearch": "مسح البحث",
-    "colorMeta": "{{color}}"
-  },
-  "cart": {
-    "added": "تمت الإضافة إلى السلة"
-  },
-  "categories": {
-    "placeholderTitle": "الفئات",
-    "placeholderSubtitle": "تصفح الفئات قريباً."
+    "back": "رجوع",
+    "goBack": "العودة",
+    "retry": "إعادة المحاولة",
+    "search": "بحث",
+    "cart": "السلة",
+    "comingSoon": "قريبًا",
+    "loading": "جاري التحميل"
   },
   "errors": {
-    "network": "لا يوجد اتصال بالإنترنت. يرجى التحقق والمحاولة مرة أخرى.",
+    "network": "لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى.",
     "timeout": "انتهت مهلة الطلب. يرجى المحاولة مرة أخرى.",
-    "server": "حدث خطأ من جهتنا. يرجى المحاولة مرة أخرى.",
-    "unauthorized": "انتهت صلاحية الجلسة. يرجى تسجيل الدخول مجدداً.",
-    "parse": "استجابة غير متوقعة من الخادم. يرجى المحاولة مرة أخرى.",
-    "unknown": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى."
+    "server": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+    "sessionExpired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى."
+  },
+  "productDetails": {
+    "title": "تفاصيل المنتج",
+    "soldCount": "تم بيع {{count}}",
+    "outOfStock": "غير متوفر",
+    "description": "الوصف",
+    "readMore": "قراءة المزيد",
+    "readLess": "عرض أقل",
+    "totalPrice": "السعر الإجمالي",
+    "addToCart": "أضف إلى السلة",
+    "addedToCart": "تمت الإضافة إلى السلة بنجاح",
+    "partialCartUpdate": "تمت إضافة المنتج للسلة، ولكن تعذر تحديث الكمية.",
+    "addedToWishlist": "تمت الإضافة إلى المفضلة",
+    "removedFromWishlist": "تمت الإزالة من المفضلة",
+    "addToWishlistLabel": "إضافة إلى المفضلة",
+    "removeFromWishlistLabel": "إزالة من المفضلة",
+    "increaseQty": "زيادة الكمية",
+    "decreaseQty": "تقليل الكمية",
+    "notFound": "المنتج غير موجود",
+    "notFoundSubtitle": "قد يكون هذا المنتج قد تم حذفه أو غير متوفر حالياً."
   }
 }

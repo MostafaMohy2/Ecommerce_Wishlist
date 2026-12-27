@@ -1,47 +1,44 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { t } from '../../l10n/i18n';
 import { AppRadii, AppSpacing } from '../../theme/AppTheme';
 import { ShimmerBox } from './ShimmerBox';
 
-interface RowShimmerProps {
-  readonly height?: number;
-  readonly count?: number;
-  readonly borderRadius?: number;
-  readonly testID?: string;
+export interface RowShimmerProps {
+  height?: number;
+  count?: number;
+  borderRadius?: number;
+  testID?: string;
 }
 
+const styles = StyleSheet.create({
+  container: {
+    gap: AppSpacing.sm,
+  },
+});
+
 export function RowShimmer({
-  height = 114,
-  count = 4,
-  borderRadius = AppRadii.lg,
+  height = 56,
+  count = 6,
+  borderRadius = AppRadii.md,
   testID = 'shimmer.row',
 }: RowShimmerProps) {
   return (
     <View
       testID={testID}
+      accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={t('common.loading')}
+      accessibilityState={{ busy: true }}
+      accessibilityLabel="Loading list"
       style={styles.container}
     >
-      {Array.from({ length: count }).map((_, index) => (
+      {Array.from({ length: count }, (_, index) => (
         <ShimmerBox
           key={`row-shimmer-${index}`}
+          width="100%"
           height={height}
           borderRadius={borderRadius}
-          style={styles.row}
         />
       ))}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: AppSpacing.screenGutter,
-    paddingTop: AppSpacing.sm,
-  },
-  row: {
-    marginBottom: AppSpacing.md,
-  },
-});

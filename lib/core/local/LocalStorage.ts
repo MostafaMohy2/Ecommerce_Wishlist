@@ -1,31 +1,37 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { StorageKeys } from '../constants/StorageKeys';
-import { AppLogger } from '../logger/AppLogger';
 
-export const LocalStorage = {
-  async getToken(): Promise<string | null> {
-    try {
-      const value = await AsyncStorage.getItem(StorageKeys.authToken);
-      return value && value.trim().length > 0 ? value : null;
-    } catch (error) {
-      AppLogger.e('LocalStorage', 'getToken failed', error);
-      return null;
-    }
-  },
 
-  async setToken(token: string): Promise<void> {
+export async function saveItem(key: string, value: string) {
     try {
-      await AsyncStorage.setItem(StorageKeys.authToken, token);
-    } catch (error) {
-      AppLogger.e('LocalStorage', 'setToken failed', error);
+        await AsyncStorage.setItem(key, value)
+    } catch (e) {
+        console.error(e)
     }
-  },
+}
 
-  async clearToken(): Promise<void> {
+
+export async function saveObject(key: string, value: any) {
     try {
-      await AsyncStorage.removeItem(StorageKeys.authToken);
-    } catch (error) {
-      AppLogger.e('LocalStorage', 'clearToken failed', error);
+        let data = JSON.stringify(value)
+        await AsyncStorage.setItem(key, data)
+    } catch (e) {
+        console.error(e)
     }
-  },
-};
+}
+
+
+export async function getItem(key: string): Promise<any> {
+  try {
+    return await AsyncStorage.getItem(key);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+export async function removeItem(key: string): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(key);
+  } catch (e) {
+    console.error(e);
+  }
+}

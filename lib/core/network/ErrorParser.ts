@@ -1,78 +1,49 @@
-import { t } from '../l10n/i18n';
-import { isAppError, type AppError } from '../types/AppError';
-
-interface RouteErrorPayload {
-  readonly message?: unknown;
-  readonly statusMsg?: unknown;
-  readonly status?: unknown;
-  readonly errors?: { readonly msg?: unknown };
-}
+import type { AppError } from '../types/AppError';
 
 interface AxiosLikeError {
-  readonly isAxiosError?: boolean;
-  readonly code?: string;
-  readonly message?: string;
-  readonly response?: {
-    readonly status?: number;
-    readonly data?: unknown;
+  isAxiosError?: boolean;
+  code?: string;
+  message?: string;
+  response?: {
+    status?: number;
+    data?: {
+      message?: string;
+      statusMsg?: string;
+      errors?: { msg?: string };
+    };
   };
 }
 
-function extractPayloadMessage(data: unknown): string | undefined {
-  if (typeof data !== 'object' || data === null) {
+const DEFAULT_MESSAGES = {
+  network: 'No internet connection. Please check your network and try again.',
+  timeout: 'Request timed out. Please try again.',
+  server: 'Something went wrong. Please try again.',
+  sessionExpired: 'Session expired. Please sign in again.',
+} as const;
+
+export function isAppError(value: unknown): value is AppError {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'kind' in value &&
+    'message' in value &&
+    typeof (value as { kind: unknown }).kind === 'string' &&
+    typeof (value as { message: unknown }).message === 'string'
+  );
+}
+
+function extractServerMessage(error: AxiosLikeError): string | undefined {
+  const data = error.response?.data;
+  if (!data) {
     return undefined;
   }
-  const payload = data as RouteErrorPayload;
-  if (typeof payload.errors?.msg === 'string' && payload.errors.msg.trim()) {
-    return payload.errors.msg;
+  if (typeof data.errors?.msg === 'string' && data.errors.msg.length > 0) {
+    return data.errors.msg;
   }
-  if (typeof payload.message === 'string' && payload.message.trim()) {
-    return payload.message;
+  if (typeof data.message === 'string' && data.message.length > 0) {
+    return data.message;
   }
   return undefined;
-}
-
-function parseBusinessFail(data: unknown): AppError | null {
-  if (typeof data !== 'object' || data === null) {
-    return null;
-  }
-  const payload = data as RouteErrorPayload;
-  if (payload.statusMsg === 'fail' || payload.status === 'fail') {
-    return {
-      kind: 'justMessage',
-      message: extractPayloadMessage(data) ?? t('errors.unknown'),
-    };
-  }
-  return null;
-}
-
-function parseHttpStatus(status: number, data: unknown): AppError {
-  const payloadMessage = extractPayloadMessage(data);
-  if (status === 401) {
-    return {
-      kind: 'loginRequired',
-      forceLogout: true,
-      message: t('errors.unauthorized'),
-    };
-  }
-  if (status >= 500) {
-    return {
-      kind: 'server',
-      statusCode: status,
-      message: payloadMessage ?? t('errors.server'),
-    };
-  }
-  if (payloadMessage) {
-    return {
-      kind: 'justMessage',
-      message: payloadMessage,
-    };
-  }
-  return {
-    kind: 'server',
-    statusCode: status,
-    message: t('errors.server'),
-  };
 }
 
 export const ErrorParser = {
@@ -80,29 +51,59 @@ export const ErrorParser = {
     if (isAppError(error)) {
       return error;
     }
-    const businessFail = parseBusinessFail(error);
-    if (businessFail) {
-      return businessFail;
-    }
+
     if (typeof error === 'object' && error !== null) {
-      const candidate = error as AxiosLikeError;
-      if (candidate.code === 'ECONNABORTED') {
-        return { kind: 'timeout', message: t('errors.timeout') };
+      const candidate = error as AxiosLikeError & { statusMsg?: string; msg?: string };
+
+      if (candidate.statusMsg === 'fail') {
+        const message =
+          typeof candidate.message === 'string' && candidate.message.length > 0
+            ? candidate.message
+            : DEFAULT_MESSAGES.server;
+        return { kind: 'justMessage', message };
       }
-      if (candidate.response && typeof candidate.response.status === 'number') {
-        return parseHttpStatus(
-          candidate.response.status,
-          candidate.response.data,
-        );
+
+      const code = typeof candidate.code === 'string' ? candidate.code : '';
+      if (code === 'ECONNABORTED' || code === 'ETIMEDOUT') {
+        return { kind: 'timeout', message: DEFAULT_MESSAGES.timeout };
       }
-      if (candidate.isAxiosError && !candidate.response) {
-        return { kind: 'network', message: t('errors.network') };
+
+      const status = candidate.response?.status;
+      if (typeof status === 'number') {
+        if (status === 401) {
+          return {
+            kind: 'loginRequired',
+            forceLogout: true,
+            message: DEFAULT_MESSAGES.sessionExpired,
+          };
+        }
+        const serverMessage =
+          extractServerMessage(candidate) ?? DEFAULT_MESSAGES.server;
+        return {
+          kind: 'server',
+          statusCode: status,
+          code: code || undefined,
+          message: serverMessage,
+        };
+      }
+
+      if (
+        candidate.isAxiosError ||
+        code === 'ERR_NETWORK' ||
+        candidate.message === 'Network Error'
+      ) {
+        return { kind: 'network', message: DEFAULT_MESSAGES.network };
+      }
+
+      if (typeof candidate.message === 'string' && candidate.message.length > 0) {
+        return { kind: 'unknown', message: candidate.message, cause: error };
       }
     }
+
     return {
       kind: 'unknown',
-      message: t('errors.unknown'),
+      message: DEFAULT_MESSAGES.server,
       cause: error,
     };
   },
-};
+} as const;

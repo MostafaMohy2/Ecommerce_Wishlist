@@ -1,29 +1,49 @@
 import { Snackbar } from 'react-native-snackbar';
-import { AppColors } from '../theme/AppColors';
+import { AppColors } from '../theme/AppTheme';
 
-function show(message: string, backgroundColor: string): void {
+export type ToastVariant = 'success' | 'error' | 'warning' | 'info';
+
+const VARIANT_BACKGROUND: Record<ToastVariant, string> = {
+  success: AppColors.success,
+  error: AppColors.error,
+  warning: AppColors.warning,
+  info: AppColors.primary,
+};
+
+function showToast(
+  message: string,
+  variant: ToastVariant,
+  duration: number = Snackbar.LENGTH_SHORT,
+): void {
+  if (!message) {
+    return;
+  }
   Snackbar.show({
     text: message,
-    duration: Snackbar.LENGTH_SHORT,
-    backgroundColor,
+    duration,
+    backgroundColor: VARIANT_BACKGROUND[variant],
     textColor: AppColors.textInverse,
   });
 }
 
 export const Toaster = {
-  showSuccess(message: string): void {
-    show(message, AppColors.success);
+  showSuccess(message: string, duration?: number): void {
+    showToast(message, 'success', duration);
   },
 
-  showError(message: string): void {
-    show(message, AppColors.error);
+  showError(message: string, duration: number = Snackbar.LENGTH_LONG): void {
+    showToast(message, 'error', duration);
   },
 
-  showInfo(message: string): void {
-    show(message, AppColors.primary);
+  showWarning(message: string, duration?: number): void {
+    showToast(message, 'warning', duration);
   },
 
-  showWarning(message: string): void {
-    show(message, AppColors.warning);
+  showInfo(message: string, duration?: number): void {
+    showToast(message, 'info', duration);
   },
-};
+
+  dismiss(): void {
+    Snackbar.dismiss();
+  },
+} as const;

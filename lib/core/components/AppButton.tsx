@@ -12,7 +12,6 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import {
   AppBorderWidths,
   AppColors,
-  AppFontScaling,
   AppIconSizes,
   AppOpacity,
   AppRadii,
@@ -24,47 +23,85 @@ import {
 export type AppButtonVariant = 'primary' | 'inverse' | 'compact' | 'outline';
 
 export interface AppButtonProps {
-  readonly title: string;
-  readonly onPress: () => void;
-  readonly variant?: AppButtonVariant;
-  readonly isLoading?: boolean;
-  readonly disabled?: boolean;
-  readonly leadingIcon?: string;
-  readonly trailingIcon?: string;
-  readonly mirrorTrailingIconInRtl?: boolean;
-  readonly fullWidth?: boolean;
-  readonly accessibilityLabel?: string;
-  readonly accessibilityHint?: string;
-  readonly testID?: string;
-  readonly style?: StyleProp<ViewStyle>;
+  title: string;
+  onPress: () => void;
+  variant?: AppButtonVariant;
+  isLoading?: boolean;
+  disabled?: boolean;
+  leadingIcon?: string;
+  trailingIcon?: string;
+  mirrorTrailingIconInRtl?: boolean;
+  fullWidth?: boolean;
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
+  testID?: string;
+  style?: StyleProp<ViewStyle>;
 }
 
-const VARIANT_CONFIG: Record<
-  AppButtonVariant,
-  { bg: string; pressedBg: string; text: string; borderColor?: string }
-> = {
+const PRIMARY_MIN_HEIGHT = 52;
+
+const styles = StyleSheet.create({
+  base: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: AppRadii.pill,
+    gap: AppSpacing.xs,
+  },
+  fullWidth: {
+    alignSelf: 'stretch',
+  },
   primary: {
-    bg: AppColors.primary,
-    pressedBg: AppColors.primaryPressed,
-    text: AppColors.textInverse,
+    minHeight: PRIMARY_MIN_HEIGHT,
+    paddingHorizontal: AppSpacing.xl,
+    backgroundColor: AppColors.primary,
+  },
+  primaryPressed: {
+    backgroundColor: AppColors.primaryPressed,
   },
   inverse: {
-    bg: AppColors.surface,
-    pressedBg: AppColors.surfaceTint,
-    text: AppColors.primary,
+    minHeight: PRIMARY_MIN_HEIGHT,
+    paddingHorizontal: AppSpacing.xl,
+    backgroundColor: AppColors.surface,
+  },
+  inversePressed: {
+    backgroundColor: AppColors.surfaceSubtle,
+    opacity: AppOpacity.pressed,
   },
   compact: {
-    bg: AppColors.primary,
-    pressedBg: AppColors.primaryPressed,
-    text: AppColors.textInverse,
+    minHeight: AppTouchTargets.minSize,
+    paddingHorizontal: AppSpacing.md,
+    backgroundColor: AppColors.primary,
   },
   outline: {
-    bg: AppColors.surface,
-    pressedBg: AppColors.primaryTint,
-    text: AppColors.primary,
+    minHeight: PRIMARY_MIN_HEIGHT,
+    paddingHorizontal: AppSpacing.xl,
+    backgroundColor: AppColors.surface,
+    borderWidth: AppBorderWidths.thin,
     borderColor: AppColors.borderStrong,
   },
-};
+  outlinePressed: {
+    backgroundColor: AppColors.surfaceTint,
+  },
+  disabled: {
+    opacity: AppOpacity.disabled,
+  },
+  label: {
+    ...AppTypography.buttonLabel,
+  },
+  labelCompact: {
+    ...AppTypography.buttonLabelCompact,
+  },
+  labelOnPrimary: {
+    color: AppColors.textInverse,
+  },
+  labelOnSurface: {
+    color: AppColors.primary,
+  },
+  mirroredIcon: {
+    transform: [{ scaleX: -1 }],
+  },
+});
 
 export function AppButton({
   title,
@@ -75,15 +112,18 @@ export function AppButton({
   leadingIcon,
   trailingIcon,
   mirrorTrailingIconInRtl = false,
-  fullWidth = true,
+  fullWidth,
   accessibilityLabel,
   accessibilityHint,
   testID,
   style,
 }: AppButtonProps) {
   const isDisabled = disabled || isLoading;
-  const config = VARIANT_CONFIG[variant];
-  const isCompact = variant === 'compact';
+  const isDarkBg = variant === 'primary' || variant === 'compact';
+  const inkColor = isDarkBg ? AppColors.textInverse : AppColors.primary;
+  const iconSize = variant === 'compact' ? AppIconSizes.sm : AppIconSizes.lg;
+  const shouldFullWidth = fullWidth ?? variant !== 'compact';
+  const shouldMirrorTrailing = mirrorTrailingIconInRtl && I18nManager.isRTL;
 
   return (
     <Pressable
@@ -93,49 +133,31 @@ export function AppButton({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: isDisabled, busy: isLoading }}
       disabled={isDisabled}
-      hitSlop={isCompact ? AppTouchTargets.hitSlopStandard : undefined}
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        variant === 'inverse' && styles.inverse,
-        variant === 'primary' && styles.primary,
-        variant === 'compact' && styles.compact,
-        variant === 'outline' && styles.outline,
-        fullWidth && styles.fullWidth,
-        {
-          backgroundColor: pressed ? config.pressedBg : config.bg,
-          borderColor: config.borderColor,
-        },
+        styles[variant],
+        shouldFullWidth && styles.fullWidth,
+        pressed && !isDisabled && variant === 'primary' && styles.primaryPressed,
+        pressed && !isDisabled && variant === 'compact' && styles.primaryPressed,
+        pressed && !isDisabled && variant === 'inverse' && styles.inversePressed,
+        pressed && !isDisabled && variant === 'outline' && styles.outlinePressed,
         isDisabled && styles.disabled,
         style,
       ]}
     >
       {isLoading ? (
-        <ActivityIndicator
-          size="small"
-          color={config.text}
-          testID={testID ? `${testID}.spinner` : undefined}
-        />
+        <ActivityIndicator size="small" color={inkColor} />
       ) : (
         <>
           {leadingIcon ? (
-            <Ionicons
-              name={leadingIcon}
-              size={isCompact ? AppIconSizes.sm : AppIconSizes.lg}
-              color={config.text}
-              style={styles.leadingIcon}
-            />
+            <Ionicons name={leadingIcon} size={iconSize} color={inkColor} />
           ) : null}
           <Text
-            maxFontSizeMultiplier={
-              isCompact ? AppFontScaling.cappedCard : undefined
-            }
-            numberOfLines={1}
+            allowFontScaling
             style={[
-              isCompact
-                ? AppTypography.buttonLabelCompact
-                : AppTypography.buttonLabel,
-              { color: config.text },
+              variant === 'compact' ? styles.labelCompact : styles.label,
+              isDarkBg ? styles.labelOnPrimary : styles.labelOnSurface,
             ]}
           >
             {title}
@@ -143,14 +165,9 @@ export function AppButton({
           {trailingIcon ? (
             <Ionicons
               name={trailingIcon}
-              size={isCompact ? AppIconSizes.sm : AppIconSizes.lg}
-              color={config.text}
-              style={[
-                styles.trailingIcon,
-                mirrorTrailingIconInRtl &&
-                  I18nManager.isRTL &&
-                  styles.mirroredIcon,
-              ]}
+              size={iconSize}
+              color={inkColor}
+              style={shouldMirrorTrailing ? styles.mirroredIcon : undefined}
             />
           ) : null}
         </>
@@ -158,45 +175,3 @@ export function AppButton({
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: AppSpacing.md,
-  },
-  primary: {
-    minHeight: 52,
-    borderRadius: AppRadii.pill,
-  },
-  inverse: {
-    minHeight: 56,
-    borderRadius: AppRadii.lg,
-  },
-  compact: {
-    minHeight: 36,
-    borderRadius: AppRadii.pill,
-    paddingHorizontal: AppSpacing.md,
-  },
-  outline: {
-    minHeight: AppTouchTargets.minSize,
-    borderRadius: AppRadii.pill,
-    borderWidth: AppBorderWidths.thin,
-  },
-  fullWidth: {
-    width: '100%',
-  },
-  disabled: {
-    opacity: AppOpacity.disabled,
-  },
-  leadingIcon: {
-    marginEnd: AppSpacing.xs,
-  },
-  trailingIcon: {
-    marginStart: AppSpacing.xs,
-  },
-  mirroredIcon: {
-    transform: [{ scaleX: -1 }],
-  },
-});

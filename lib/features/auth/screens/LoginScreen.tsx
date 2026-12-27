@@ -1,173 +1,155 @@
-import React, { type ComponentRef, useRef } from 'react';
-import {
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  type TextInput,
-  View,
-} from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppButton } from '../../../core/components/AppButton';
-import { AppTextField } from '../../../core/components/AppTextField';
-import { AppAssets } from '../../../core/constants/AppAssets';
-import { t } from '../../../core/l10n/i18n';
-import type { RootStackParamList } from '../../../core/navigation/NavigationTypes';
-import {
-  AppColors,
-  AppSpacing,
-  AppTouchTargets,
-  AppTypography,
-} from '../../../core/theme/AppTheme';
-import { useLogin } from '../hooks/useLogin';
+import {Image, Pressable, SafeAreaView, StyleSheet, Text} from "react-native";
+import {AppAssets} from "../../../core/constants/AppAssets";
+import {AppTheme} from "../../../core/theme/AppTheme.tsx";
+import TextFromFieldComponent from "../components/TextFromFieldComponenet.tsx";
+import {useState} from "react";
+import AuthButtonComponent from "../components/AuthButtonCompoenent.tsx";
+import {loginUser, registerUser} from "../api/AuthApiClient.ts";
+import {showNotification} from "../../../core/util/SnackBarMessage.tsx";
 
-type LoginScreenProps = NativeStackScreenProps<
-  RootStackParamList,
-  'LoginScreen'
->;
+const style = StyleSheet.create({
 
-export function LoginScreen({ navigation }: LoginScreenProps) {
-  const passwordRef = useRef<ComponentRef<typeof TextInput> | null>(null);
-  const {
-    email,
-    password,
-    isPasswordVisible,
-    emailError,
-    passwordError,
-    isSubmitting,
-    handleEmailChange,
-    handlePasswordChange,
-    togglePasswordVisibility,
-    submit,
-  } = useLogin();
+    image: {
+        width: "50%",
+        alignSelf: "center",
+    }
+})
 
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="light-content" />
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <Image
-            source={AppAssets.routeLogoWhite}
-            resizeMode="contain"
-            accessibilityLabel={t('common.brandName')}
-            style={styles.logo}
-          />
-          <Text style={styles.title}>{t('auth.welcomeBack')}</Text>
-          <Text style={styles.subtitle}>{t('auth.signInSubtitle')}</Text>
+const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
 
-          <View style={styles.form}>
-            <AppTextField
-              label={t('auth.emailLabel')}
-              value={email}
-              onChangeText={handleEmailChange}
-              placeholder={t('auth.emailPlaceholder')}
-              error={emailError}
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              autoComplete="email"
-              returnKeyType="next"
-              onSubmitEditing={() => passwordRef.current?.focus()}
-              testID="login.input.email"
-            />
-            <AppTextField
-              label={t('auth.passwordLabel')}
-              value={password}
-              onChangeText={handlePasswordChange}
-              placeholder={t('auth.passwordPlaceholder')}
-              error={passwordError}
-              isPassword
-              isPasswordVisible={isPasswordVisible}
-              onTogglePasswordVisibility={togglePasswordVisibility}
-              inputRef={passwordRef}
-              textContentType="password"
-              autoComplete="password"
-              returnKeyType="done"
-              onSubmitEditing={submit}
-              testID="login.input.password"
-              trailingActionTestID="login.button.togglePassword"
-            />
-            <AppButton
-              title={t('auth.loginButton')}
-              onPress={submit}
-              variant="inverse"
-              isLoading={isSubmitting}
-              testID="login.button.submit"
-              style={styles.submitButton}
-            />
-          </View>
-
-          <Pressable
-            testID="login.link.createAccount"
-            accessibilityRole="link"
-            onPress={() => navigation.navigate('RegistrationScreen')}
-            style={styles.footerLink}
-          >
-            <Text style={styles.footerLinkText}>{t('auth.createAccount')}</Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-  );
+interface LoginScreenState {
+    email: string,
+    password: string,
+    emailError: string | undefined,
+    passwordError: string | undefined,
+    passwordVisible: boolean,
+    isLoading: boolean,
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: AppColors.primary,
-  },
-  flex: {
-    flex: 1,
-  },
-  content: {
-    flexGrow: 1,
-    paddingHorizontal: AppSpacing.screenGutter,
-    paddingTop: AppSpacing.xxl,
-    paddingBottom: AppSpacing.xxxl,
-  },
-  logo: {
-    width: 180,
-    height: 60,
-    alignSelf: 'center',
-    marginBottom: AppSpacing.xxl,
-  },
-  title: {
-    ...AppTypography.titleLarge,
-    color: AppColors.textInverse,
-    textAlign: 'auto',
-    marginBottom: AppSpacing.xxs,
-  },
-  subtitle: {
-    ...AppTypography.bodyLarge,
-    color: AppColors.textInverseMuted,
-    textAlign: 'auto',
-    marginBottom: AppSpacing.xl,
-  },
-  form: {
-    marginBottom: AppSpacing.lg,
-  },
-  submitButton: {
-    marginTop: AppSpacing.sm,
-  },
-  footerLink: {
-    minHeight: AppTouchTargets.minSize,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  footerLinkText: {
-    ...AppTypography.bodyLarge,
-    color: AppColors.textInverse,
-    textAlign: 'center',
-  },
-});
+// @ts-ignore
+export default function LoginScreen({navigation}) {
+
+    const [state, setState] = useState<LoginScreenState>({
+        email: "john4321@gmail.com",
+        password: "P@ssw0rd",
+        emailError: undefined,
+        passwordError: undefined,
+        passwordVisible: false,
+        isLoading: false,
+    })
+
+
+    // @ts-ignore
+    return <SafeAreaView style={AppTheme.authScreen}>
+        <Image source={AppAssets.routeLogoWhite} style={style.image} resizeMode={"contain"}/>
+        <Text style={[
+            AppTheme.titleLarge,
+            {paddingHorizontal: 16}
+        ]}>Welcome Back To Route</Text>
+
+        <Text style={[
+            AppTheme.bodyLarge,
+            {paddingHorizontal: 16, marginTop: 8}
+        ]}>Please sign in with your mail</Text>
+
+        <TextFromFieldComponent
+            value={state.email}
+            placeholder={"Enter your email address"}
+            label={"Email"}
+            error={state.emailError}
+            isPassword={false}
+            isVisiaible={true}
+            onChange={(value: string) => {
+                if (value.includes("@")) {
+                    setState(prevState => ({
+                        ...prevState,
+                        emailError: undefined,
+                    }))
+                } else {
+                    setState(prevState => ({
+                        ...prevState,
+                        emailError: "Invalid Email Address",
+                    }))
+                }
+                setState(prevState => ({
+                    ...prevState,
+                    email: value,
+                }))
+            }}
+        />
+
+        <TextFromFieldComponent
+            value={state.password}
+            placeholder={"Enter your Password"}
+            label={"Password"}
+            error={state.passwordError}
+            isPassword={true}
+            isVisiaible={state.passwordVisible}
+            onPasswordChange={(value) => {
+                setState(prevState => ({
+                    ...prevState,
+                    passwordVisible: value,
+                }))
+            }}
+            onChange={(value: string) => {
+                if (PASSWORD_REGEX.test(value)) {
+                    setState(prevState => ({
+                        ...prevState,
+                        passwordError: undefined,
+                    }))
+                } else {
+                    setState(prevState => ({
+                        ...prevState,
+                        passwordError: "Invalid Password",
+                    }))
+                }
+                setState(prevState => ({
+                    ...prevState,
+                    password: value,
+                }))
+            }}
+        />
+
+        <AuthButtonComponent
+            title={"Login"}
+            isLoading={state.isLoading}
+            onPress={async () => {
+                setState(prevState => ({
+                    ...prevState,
+                    isLoading: true,
+                }))
+
+                try {
+                    let response = await loginUser({
+                        email: state.email,
+                        password: state.password,
+                    })
+                    if (response.statusMsg === "fail") {
+                        showNotification(response.message ?? "")
+                    } else {
+                        navigation.replace("HomeScreen")
+                    }
+                } catch (e) {
+                    showNotification("Invalid Credentials")
+                } finally {
+                    setState(prevState => ({
+                        ...prevState,
+                        isLoading: false,
+                    }))
+                }
+            }}/>
+
+
+        <Pressable onPress={() => {
+            navigation.navigate("RegistrationScreen")
+        }}>
+            <Text style={[
+                AppTheme.bodyLarge,
+                {
+                    alignSelf: "center",
+                    margin: 16,
+                }
+            ]}>Don’t have an account? Create Account</Text>
+        </Pressable>
+    </SafeAreaView>
+}

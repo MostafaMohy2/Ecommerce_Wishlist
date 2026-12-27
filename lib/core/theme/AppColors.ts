@@ -89,7 +89,7 @@ export const AppColors = {
   swatchCoral: PrimitivePalette.swatchCoral,
   swatchOrange: PrimitivePalette.swatchOrange,
 
-  // Legacy starter aliases
+  // Legacy starter aliases — keep until starter files migrate
   /** @deprecated Use AppColors.primary */
   main: PrimitivePalette.blue700,
   /** @deprecated Use AppColors.textPrimary */

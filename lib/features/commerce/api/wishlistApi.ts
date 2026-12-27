@@ -1,12 +1,11 @@
-import { apiClient } from '../../../core/network/ApiClient';
-import type { WishlistListResponse, WishlistMutationResponse } from '../types';
+import apiClient from '../../../core/network/ApiClient';
+import type { WishlistMutationResponse, WishlistResponse } from '../types';
 
 export const wishlistApi = {
-  async fetchWishlist(signal?: AbortSignal): Promise<WishlistListResponse> {
-    const response = await apiClient.get<WishlistListResponse>(
-      '/api/v1/wishlist',
-      { signal },
-    );
+  async fetchWishlist(signal?: AbortSignal): Promise<WishlistResponse> {
+    const response = await apiClient.get<WishlistResponse>('/api/v1/wishlist', {
+      signal,
+    });
     return response.data;
   },
 

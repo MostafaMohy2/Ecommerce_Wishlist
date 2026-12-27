@@ -1,87 +1,37 @@
 {
   "common": {
-    "brandName": "Route",
-    "searchPlaceholder": "What do you search for?",
-    "searchLabel": "Search products",
-    "clearSearch": "Clear search",
-    "cartWithCount": "Shopping cart, {{count}} items",
-    "loading": "Loading",
-    "retry": "Retry"
-  },
-  "tabs": {
-    "home": "Home",
-    "categories": "Categories",
-    "wishlist": "Wishlist",
-    "account": "Account"
-  },
-  "auth": {
-    "welcomeBack": "Welcome Back To Route",
-    "signInSubtitle": "Please sign in with your mail",
-    "createAccountTitle": "Create Account",
-    "emailLabel": "E-mail address",
-    "emailPlaceholder": "Enter your email address",
-    "passwordLabel": "Password",
-    "passwordPlaceholder": "Enter your password",
-    "fullNameLabel": "Full Name",
-    "fullNamePlaceholder": "Enter your full name",
-    "phoneLabel": "Mobile Number",
-    "phonePlaceholder": "Enter your mobile no.",
-    "loginButton": "Login",
-    "signUpButton": "Sign up",
-    "createAccount": "Don't have an account? Create Account",
-    "alreadyHaveAccount": "Already have an account? Sign in",
-    "showPassword": "Show password",
-    "hidePassword": "Hide password",
-    "loginSuccess": "Welcome back!",
-    "registerSuccess": "Account created successfully",
-    "errors": {
-      "emailRequired": "Email address is required",
-      "emailInvalid": "Enter a valid email address",
-      "passwordRequired": "Password is required",
-      "passwordInvalid": "Password must be at least 6 characters",
-      "fullNameRequired": "Full name is required",
-      "fullNameInvalid": "Full name must be at least 3 characters",
-      "phoneRequired": "Mobile number is required",
-      "phoneInvalid": "Enter a valid Egyptian mobile number"
-    }
-  },
-  "home": {
-    "emptySearchTitle": "No matching products",
-    "emptySearchSubtitle": "Try a different keyword or clear the search.",
-    "emptyTitle": "No products available",
-    "emptySubtitle": "Check back soon for new arrivals.",
-    "clearSearch": "Clear Search",
-    "review": "Review ({{rating}})",
-    "addToWishlist": "Add {{title}} to wishlist",
-    "removeFromWishlist": "Remove {{title}} from wishlist",
-    "addToCart": "Add {{title}} to cart"
-  },
-  "wishlist": {
-    "addToCart": "Add to Cart",
-    "removeItem": "Remove {{title}} from wishlist",
-    "added": "Added to wishlist",
-    "removed": "Removed from wishlist",
-    "emptyTitle": "Your wishlist is empty",
-    "emptySubtitle": "Save items you love so you can find them easily later.",
-    "exploreProducts": "Explore Products",
-    "emptySearchTitle": "No matching wishlist items",
-    "emptySearchSubtitle": "Try a different keyword or clear the search.",
-    "clearSearch": "Clear Search",
-    "colorMeta": "{{color}}"
-  },
-  "cart": {
-    "added": "Added to cart"
-  },
-  "categories": {
-    "placeholderTitle": "Categories",
-    "placeholderSubtitle": "Browse categories coming soon."
+    "back": "Back",
+    "goBack": "Go Back",
+    "retry": "Retry",
+    "search": "Search",
+    "cart": "Cart",
+    "comingSoon": "Coming soon",
+    "loading": "Loading"
   },
   "errors": {
     "network": "No internet connection. Please check your network and try again.",
     "timeout": "Request timed out. Please try again.",
-    "server": "Something went wrong on our side. Please try again.",
-    "unauthorized": "Your session has expired. Please sign in again.",
-    "parse": "Unexpected response from server. Please try again.",
-    "unknown": "Something went wrong. Please try again."
+    "server": "Something went wrong. Please try again.",
+    "sessionExpired": "Session expired. Please sign in again."
+  },
+  "productDetails": {
+    "title": "Product Details",
+    "soldCount": "{{count}} Sold",
+    "outOfStock": "Out of stock",
+    "description": "Description",
+    "readMore": "Read More",
+    "readLess": "Read Less",
+    "totalPrice": "Total price",
+    "addToCart": "Add to cart",
+    "addedToCart": "Added to cart successfully",
+    "partialCartUpdate": "Item added to cart, but could not update quantity.",
+    "addedToWishlist": "Added to wishlist",
+    "removedFromWishlist": "Removed from wishlist",
+    "addToWishlistLabel": "Add to wishlist",
+    "removeFromWishlistLabel": "Remove from wishlist",
+    "increaseQty": "Increase quantity",
+    "decreaseQty": "Decrease quantity",
+    "notFound": "Product not found",
+    "notFoundSubtitle": "This product may have been removed or is unavailable."
   }
 }

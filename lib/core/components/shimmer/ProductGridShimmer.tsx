@@ -1,65 +1,97 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { t } from '../../l10n/i18n';
 import {
   AppBorderWidths,
   AppColors,
+  AppComponentTokens,
   AppRadii,
   AppSpacing,
 } from '../../theme/AppTheme';
 import { ShimmerBox } from './ShimmerBox';
 
-interface ProductGridShimmerProps {
-  readonly count?: number;
-  readonly testID?: string;
+export interface ProductGridShimmerProps {
+  count?: number;
+  horizontal?: boolean;
+  testID?: string;
 }
 
+const styles = StyleSheet.create({
+  horizontalContainer: {
+    flexDirection: 'row',
+    paddingHorizontal: AppSpacing.screenGutter,
+    gap: AppSpacing.gridGap,
+  },
+  gridContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: AppSpacing.screenGutter,
+    gap: AppSpacing.gridGap,
+  },
+  cardHorizontal: {
+    width: AppComponentTokens.productCard.horizontalWidth,
+    backgroundColor: AppColors.surface,
+    borderRadius: AppRadii.lg,
+    borderWidth: AppBorderWidths.medium,
+    borderColor: AppColors.borderSubtle,
+    overflow: 'hidden',
+  },
+  cardGrid: {
+    width: '47%',
+    backgroundColor: AppColors.surface,
+    borderRadius: AppRadii.lg,
+    borderWidth: AppBorderWidths.medium,
+    borderColor: AppColors.borderSubtle,
+    overflow: 'hidden',
+  },
+  body: {
+    padding: AppSpacing.cardPaddingCompact,
+    gap: AppSpacing.xs,
+  },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: AppSpacing.xxs,
+  },
+});
+
 export function ProductGridShimmer({
-  count = 6,
+  count = 3,
+  horizontal = false,
   testID = 'shimmer.productGrid',
 }: ProductGridShimmerProps) {
   return (
     <View
       testID={testID}
+      accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={t('common.loading')}
-      style={styles.grid}
+      accessibilityState={{ busy: true }}
+      accessibilityLabel="Loading products"
+      style={horizontal ? styles.horizontalContainer : styles.gridContainer}
     >
-      {Array.from({ length: count }).map((_, index) => (
-        <View key={`grid-shimmer-${index}`} style={styles.card}>
-          <ShimmerBox height={124} borderRadius={AppRadii.md} />
-          <View style={styles.content}>
-            <ShimmerBox height={14} width="85%" style={styles.line} />
-            <ShimmerBox height={12} width="55%" style={styles.line} />
-            <ShimmerBox height={14} width="45%" />
+      {Array.from({ length: count }, (_, index) => (
+        <View
+          key={`product-shimmer-${index}`}
+          style={horizontal ? styles.cardHorizontal : styles.cardGrid}
+        >
+          <ShimmerBox
+            height={AppComponentTokens.productCard.imageHeight}
+            borderRadius={AppRadii.none}
+          />
+          <View style={styles.body}>
+            <ShimmerBox width="85%" height={14} borderRadius={AppRadii.xs} />
+            <ShimmerBox width="60%" height={12} borderRadius={AppRadii.xs} />
+            <View style={styles.footerRow}>
+              <ShimmerBox width="48%" height={14} borderRadius={AppRadii.xs} />
+              <ShimmerBox
+                width={AppComponentTokens.productCard.addFabSize}
+                height={AppComponentTokens.productCard.addFabSize}
+                borderRadius={AppRadii.pill}
+              />
+            </View>
           </View>
         </View>
       ))}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    paddingHorizontal: AppSpacing.screenGutter,
-    paddingTop: AppSpacing.sm,
-  },
-  card: {
-    width: '47.5%',
-    borderRadius: AppRadii.lg,
-    borderWidth: AppBorderWidths.thin,
-    borderColor: AppColors.borderSubtle,
-    backgroundColor: AppColors.surface,
-    padding: AppSpacing.cardPaddingCompact,
-    marginBottom: AppSpacing.gridGap,
-  },
-  content: {
-    marginTop: AppSpacing.xs,
-  },
-  line: {
-    marginBottom: AppSpacing.xs,
-  },
-});

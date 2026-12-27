@@ -1,47 +1,19 @@
-import { getActiveLocale, type SupportedLocale } from '../l10n/i18n';
-
 export const AppFormatters = {
-  formatCurrency(
-    amount: number,
-    currency: 'EGP' = 'EGP',
-    locale: SupportedLocale = getActiveLocale(),
-  ): string {
+  formatCurrency(amount: number, currency = 'EGP'): string {
     const safeAmount = Number.isFinite(amount) ? amount : 0;
-    try {
-      return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', {
-        style: 'currency',
-        currency,
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-      }).format(safeAmount);
-    } catch {
-      const formatted = safeAmount.toLocaleString('en-US', {
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-      });
-      return `${currency} ${formatted}`;
-    }
+    const formattedNumber = new Intl.NumberFormat('en-US', {
+      maximumFractionDigits: 2,
+    }).format(safeAmount);
+    return `${currency} ${formattedNumber}`;
   },
 
-  formatRating(
-    rating: number,
-    locale: SupportedLocale = getActiveLocale(),
-  ): string {
+  formatRating(rating: number): string {
     const safeRating = Number.isFinite(rating) ? rating : 0;
-    try {
-      return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US', {
-        minimumFractionDigits: 1,
-        maximumFractionDigits: 1,
-      }).format(safeRating);
-    } catch {
-      return safeRating.toFixed(1);
-    }
+    return safeRating.toFixed(1);
   },
 
-  formatBadgeCount(count: number): string {
-    if (!Number.isFinite(count) || count <= 0) {
-      return '';
-    }
-    return count > 99 ? '99+' : String(Math.floor(count));
+  formatNumber(value: number): string {
+    const safeValue = Number.isFinite(value) ? value : 0;
+    return new Intl.NumberFormat('en-US').format(safeValue);
   },
-};
+} as const;

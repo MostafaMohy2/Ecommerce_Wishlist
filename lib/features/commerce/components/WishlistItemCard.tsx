@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { AppButton } from '../../../core/components/AppButton';
 import { AppImage } from '../../../core/components/AppImage';
-import { t } from '../../../core/l10n/i18n';
 import {
   AppBorderWidths,
   AppColors,
@@ -55,7 +54,6 @@ function WishlistItemCardComponent({
       <AppImage
         uri={imageUri}
         resizeMode="cover"
-        borderRadius={AppRadii.md}
         accessibilityLabel={title}
         style={styles.thumbnail}
       />
@@ -72,7 +70,7 @@ function WishlistItemCardComponent({
           <Pressable
             testID={`wishlist.item.remove.${productId}`}
             accessibilityRole="button"
-            accessibilityLabel={t('wishlist.removeItem', { title })}
+            accessibilityLabel={`Remove ${title} from wishlist`}
             hitSlop={AppTouchTargets.hitSlopCompact}
             onPress={event => {
               event.stopPropagation?.();
@@ -98,7 +96,7 @@ function WishlistItemCardComponent({
               maxFontSizeMultiplier={AppFontScaling.cappedCard}
               style={styles.metaText}
             >
-              {t('wishlist.colorMeta', { color: colorLabel })}
+              {colorLabel}
             </Text>
           </View>
         ) : null}
@@ -121,7 +119,7 @@ function WishlistItemCardComponent({
             ) : null}
           </View>
           <AppButton
-            title={t('wishlist.addToCart')}
+            title="Add to Cart"
             onPress={onAddToCart}
             variant="compact"
             fullWidth={false}
@@ -142,18 +140,21 @@ const cardTokens = AppComponentTokens.productCard;
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
+    alignItems: 'stretch',
     backgroundColor: AppColors.surface,
     borderRadius: AppRadii.lg,
     borderWidth: AppBorderWidths.thin,
     borderColor: AppColors.borderMuted,
     overflow: 'hidden',
-    minHeight: 114,
+    height: 114,
   },
   thumbnail: {
     width: 120,
-    minHeight: 114,
+    height: 114,
     borderTopStartRadius: AppRadii.lg,
     borderBottomStartRadius: AppRadii.lg,
+    borderEndWidth: AppBorderWidths.thin,
+    borderEndColor: AppColors.borderMuted,
   },
   content: {
     flex: 1,
@@ -175,7 +176,8 @@ const styles = StyleSheet.create({
   heartButton: {
     width: cardTokens.floatingHeartSize,
     height: cardTokens.floatingHeartSize,
-    borderRadius: AppRadii.pill,
+    borderRadius: cardTokens.floatingHeartSize / 2,
+    overflow: 'hidden',
     backgroundColor: AppColors.surface,
     alignItems: 'center',
     justifyContent: 'center',
@@ -189,7 +191,7 @@ const styles = StyleSheet.create({
   colorDot: {
     width: 14,
     height: 14,
-    borderRadius: AppRadii.pill,
+    borderRadius: 7,
     marginEnd: AppSpacing.xs,
   },
   metaText: {

@@ -9,13 +9,19 @@ import {
 } from 'react-native';
 import { AppColors, AppMotion, AppRadii } from '../../theme/AppTheme';
 
-interface ShimmerBoxProps {
-  readonly width?: number | `${number}%`;
-  readonly height: number;
-  readonly borderRadius?: number;
-  readonly style?: StyleProp<ViewStyle>;
-  readonly testID?: string;
+export interface ShimmerBoxProps {
+  width?: number | `${number}%`;
+  height: number | `${number}%`;
+  borderRadius?: number;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
 }
+
+const styles = StyleSheet.create({
+  box: {
+    backgroundColor: AppColors.shimmerBase,
+  },
+});
 
 export function ShimmerBox({
   width = '100%',
@@ -24,7 +30,7 @@ export function ShimmerBox({
   style,
   testID,
 }: ShimmerBoxProps) {
-  const opacity = useRef(new Animated.Value(0.6)).current;
+  const pulse = useRef(new Animated.Value(1)).current;
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -43,50 +49,42 @@ export function ShimmerBox({
 
   useEffect(() => {
     if (reduceMotion) {
-      opacity.setValue(1);
-      return undefined;
+      pulse.setValue(1);
+      return;
     }
+
+    const halfCycle = AppMotion.shimmerCycle / 2;
     const animation = Animated.loop(
       Animated.sequence([
-        Animated.timing(opacity, {
-          toValue: 1,
-          duration: AppMotion.shimmerCycle / 2,
+        Animated.timing(pulse, {
+          toValue: 0.45,
+          duration: halfCycle,
           easing: Easing.inOut(Easing.ease),
           useNativeDriver: true,
         }),
-        Animated.timing(opacity, {
-          toValue: 0.45,
-          duration: AppMotion.shimmerCycle / 2,
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: halfCycle,
           easing: Easing.inOut(Easing.ease),
           useNativeDriver: true,
         }),
       ]),
     );
     animation.start();
+
     return () => {
       animation.stop();
     };
-  }, [opacity, reduceMotion]);
+  }, [pulse, reduceMotion]);
 
   return (
     <Animated.View
       testID={testID}
       style={[
         styles.box,
-        {
-          width,
-          height,
-          borderRadius,
-          opacity,
-        },
+        { width, height, borderRadius, opacity: pulse },
         style,
       ]}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  box: {
-    backgroundColor: AppColors.shimmerBase,
-  },
-});
