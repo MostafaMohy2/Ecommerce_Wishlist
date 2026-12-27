@@ -64,7 +64,7 @@ Helper: `isAppError(value: unknown): value is AppError`.
 
 ---
 
-## 3. Wired API Endpoints (8 Endpoints)
+## 3. Wired API Endpoints (12 Endpoints)
 
 | # | Method | Path | Auth | API Module | Request Body | Response Type |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -76,6 +76,10 @@ Helper: `isAppError(value: unknown): value is AppError`.
 | 6 | `DELETE` | `/api/v1/wishlist/:productId` | `token` | `wishlistApi.removeFromWishlist` | Path param `encodeURIComponent(productId)` | `WishlistMutationResponse` |
 | 7 | `GET` | `/api/v2/cart` | `token` | `cartApi.fetchCart` | — (supports `AbortSignal`) | `CartResponse` |
 | 8 | `POST` | `/api/v2/cart` | `token` | `cartApi.addToCart` | `{ productId: string }` | `CartResponse` |
+| 9 | `GET` | `/api/v1/auth/verifyToken` | `token` | `profileApi.verifyToken` | — | `VerifyTokenResponse` |
+| 10 | `PUT` | `/api/v1/users/updateMe/` | `token` | `profileApi.updateMe` | `UpdateProfileRequest` (`{ name, email, phone }`) | `UpdateProfileResponse` |
+| 11 | `PUT` | `/api/v1/users/changeMyPassword` | `token` | `profileApi.changeMyPassword` | `ChangePasswordRequest` (`{ currentPassword, password, rePassword }`) | `ChangePasswordResponse` *(persists returned `token` via `saveItem('token', ...)` if present)* |
+| 12 | `GET` | `/api/v1/addresses` | `token` | `profileApi.getAddresses` | — | `AddressesResponse` |
 
 ### 3.1 API Module Locations
 
@@ -83,6 +87,7 @@ Helper: `isAppError(value: unknown): value is AppError`.
 - `lib/features/commerce/api/productsApi.ts`
 - `lib/features/commerce/api/wishlistApi.ts`
 - `lib/features/commerce/api/cartApi.ts`
+- `lib/features/commerce/api/profileApi.ts`
 
 ---
 

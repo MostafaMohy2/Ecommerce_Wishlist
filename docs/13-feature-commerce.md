@@ -13,7 +13,10 @@ Navigator: `lib/features/commerce/screens/HomeScreen.tsx` (`createBottomTabNavig
 | `Home` | `lib/features/commerce/screens/tabs/HomeTab.tsx` | Implemented | 2-column product grid (`GET /api/v1/products`), search filtering, wishlist heart toggle, `+` add-to-cart FAB, pull-to-refresh, shimmer/empty/error states. |
 | `Categories` | `lib/features/commerce/screens/tabs/CategoriesTab.tsx` | Placeholder | Clean `#FFFFFF` surface rendering `EmptyStateView` (`categories.placeholder`). |
 | `Favorite` | `lib/features/commerce/screens/tabs/FavoriteTab.tsx` | Implemented | Live wishlist feed (`GET /api/v1/wishlist`), optimistic remove, add-to-cart with live badge, silent refetch on focus (`useFocusEffect`), search filter, pull-to-refresh, shimmer/empty/error states. |
-| `Profile` | `lib/features/commerce/screens/tabs/ProfileTab.tsx` | Verbatim (`DEC-002`) | Retained verbatim from `ECommerce-RN-c20` (`<View style={{backgroundColor:"#cdff60", flex:1}} />`). Explicitly exempted from design-system styling and Sign Out requirements. |
+| `Profile` | `lib/features/commerce/screens/tabs/ProfileTab.tsx` | Implemented (`RFC-002`) | Screen 11 account screen with Route logo header, greeting, 5 outlined `AppTextField`s (read-only by default; pencil edit toggle for name/email/phone), masked password field opening `ChangePasswordModal`, read-only primary address, non-optimistic save (`PUT /api/v1/users/updateMe/`), and confirmed Sign Out (`SignOutConfirmModal`). |
+
+### 1.1 `HomeScreen` Header Visibility Rule (`RFC-002`)
+`lib/features/commerce/screens/HomeScreen.tsx` tracks `activeTab` via `Tab.Navigator` `screenListeners` (`state` event). `<RouteSearchHeader cartCount={cartCount} />` is rendered strictly when `activeTab !== 'Profile'`, so `Home`, `Categories`, and `Favorite` retain the search/cart header while `ProfileTab` displays only its blue Route logo inside `SafeAreaView` (`edges={['top']}`).
 
 ---
 
@@ -52,6 +55,8 @@ export interface WishlistCartContextValue {
 | --- | --- | --- |
 | `useHomeProducts` | `lib/features/commerce/hooks/useHomeProducts.ts` | Fetches `GET /api/v1/products`, manages loading/refresh/error states, and client-side search across `title`, `brand.name`, and `category.name`. |
 | `useWishlistScreen` | `lib/features/commerce/hooks/useWishlistScreen.ts` | Client-side search filtering over `wishlistItems` exposing `filteredItems`, `isSearchActive`, `isSearchEmpty`, and `isTrulyEmpty`. |
+| `useProfile` | `lib/features/commerce/hooks/useProfile.ts` | Hydrates `ProfileTab` via `Promise.allSettled([verifyToken(), getAddresses(), getItem('user_profile')])`; manages read-only edit lock (`editingField`), dirty detection (`isDirty`), validation (`validateProfileForm`), non-optimistic `updateMe` save (updates `user_profile` cache), and `signOut` (`removeItem('token')`, `removeItem('user_profile')`, `dispatch(clearCart())`, `resetToLogin()`). |
+| `useChangePassword` | `lib/features/commerce/hooks/useChangePassword.ts` | Manages `ChangePasswordModal` form values, per-field visibility toggles, validation (`validateChangePasswordForm`), non-optimistic `changeMyPassword` submit, inline `submitError` retention on failure, and reset on close/success. |
 
 ---
 
@@ -60,7 +65,10 @@ export interface WishlistCartContextValue {
 - `lib/features/commerce/api/productsApi.ts` — `fetchProducts(signal?)` (`GET /api/v1/products`)
 - `lib/features/commerce/api/wishlistApi.ts` — `fetchWishlist(signal?)`, `addToWishlist(productId)`, `removeFromWishlist(productId)`
 - `lib/features/commerce/api/cartApi.ts` — `fetchCart(signal?)`, `addToCart(productId)`
+- `lib/features/commerce/api/profileApi.ts` — `verifyToken()`, `updateMe(payload)`, `changeMyPassword(payload)` (persists returned `token` when present), `getAddresses()`
+- `lib/features/commerce/utils/profileValidation.ts` — `validateFullName`, `validateEmail`, `validateEgyptianPhone`, `validatePassword`, `validateConfirmPassword`, `validateProfileForm`, `validateChangePasswordForm`
 - `lib/features/commerce/types.ts` — `BrandRef`, `CategoryRef`, `Product`, `ProductsListResponse`, `WishlistListResponse`, `WishlistMutationResponse`, `CartProductEntry`, `CartResponse`
+- `lib/features/commerce/types/profileTypes.ts` — `UserProfile`, `CachedUserMetadata`, `AddressItem`, `VerifyTokenResponse`, `UpdateProfileRequest`, `UpdateProfileResponse`, `ChangePasswordRequest`, `ChangePasswordResponse`, `AddressesResponse`, `EditableProfileField`, `ProfileFormValues`, `ProfileFormErrors`, `ChangePasswordFormValues`, `ChangePasswordFormErrors`
 
 See [09-network-layer.md](./09-network-layer.md) for interceptor, error normalization, and endpoint contracts.
 
@@ -106,7 +114,34 @@ export interface WishlistItemCardProps {
 }
 ```
 
-*(Both components are wrapped in `React.memo`, use canonical tokens from `AppTheme`, cap font scaling with `AppFontScaling.cappedCard`, and stop event propagation on nested action buttons.)*
+### 5.3 `ChangePasswordModal` (`lib/features/commerce/components/ChangePasswordModal.tsx`)
+
+```ts
+export interface ChangePasswordModalProps {
+  visible: boolean;
+  onClose: () => void;
+  onSuccess: () => void;
+  testID?: string; // default: 'account.password.modal'
+}
+```
+
+Transparent modal (`AppColors.scrimDark` backdrop, `AppRadii.xl` card) with 3 password-masked `AppTextField`s (`currentPassword`, `password`, `rePassword`), visibility toggles, inline `submitError` (`accessibilityLiveRegion="polite"`), `AppButton` submit, and Cancel button. Uses `useChangePassword(onSuccess)`.
+
+### 5.4 `SignOutConfirmModal` (`lib/features/commerce/components/SignOutConfirmModal.tsx`)
+
+```ts
+export interface SignOutConfirmModalProps {
+  visible: boolean;
+  isSigningOut?: boolean; // default: false
+  onConfirm: () => void;
+  onCancel: () => void;
+  testID?: string; // default: 'account.signOut.modal'
+}
+```
+
+Brand-aligned confirmation modal (`AppColors.scrimDark` backdrop, `AppRadii.xl` card) replacing raw `Alert.alert`. Disables confirm/cancel while `isSigningOut` is `true`.
+
+*(Cards are wrapped in `React.memo`, use canonical tokens from `AppTheme`, cap font scaling with `AppFontScaling.cappedCard`, and stop event propagation on nested action buttons.)*
 
 ---
 
@@ -131,6 +166,12 @@ export interface WishlistItemCardProps {
 | `CategoriesTab` placeholder | `categories.placeholder` |
 | Shimmer skeletons | `shimmer.productGrid` · `shimmer.row` |
 | Error / Empty views | `defaultErrorView` · `defaultErrorView.message` · `defaultErrorView.retry` |
+| `ProfileTab` screen & states | `account.screen` · `account.shimmer` · `account.error` |
+| `ProfileTab` inputs | `account.input.fullName` · `account.input.email` · `account.input.password` · `account.input.phone` · `account.input.address` |
+| `ProfileTab` pencil actions | `account.edit.fullName` · `account.edit.email` · `account.edit.password` · `account.edit.phone` |
+| `ProfileTab` actions | `account.button.save` · `account.button.signOut` |
+| `ChangePasswordModal` | `account.password.modal` · `account.password.current` · `account.password.new` · `account.password.confirm` · `account.password.submitError` · `account.password.submit` · `account.password.cancel` |
+| `SignOutConfirmModal` | `account.signOut.modal` · `account.signOut.confirm` · `account.signOut.cancel` |
 
 ---
 
@@ -144,5 +185,5 @@ export interface WishlistItemCardProps {
 
 ## 8. Localization & Known Gaps
 
-- Uses `common.*`, `tabs.*`, `home.*`, `wishlist.*`, `cart.*`, `categories.*`, and `errors.*` keys in `assets/translations/{en,ar}.json` (67/67 key parity verified).
-- **Known Gaps:** Product card `onPress` and header cart `onPressCart` are no-ops (`ProductDetailsScreen` and `CartScreen` are out of scope for this phase). `ProfileTab.tsx` is intentionally unmodified per `DEC-002`.
+- Uses `common.*`, `tabs.*`, `home.*`, `wishlist.*`, `cart.*`, `categories.*`, `profile.*`, and `errors.*` keys in `assets/translations/{en,ar}.json`. *(Note: `ProfileTab` uses the `profile.*` translation namespace in code rather than `account.*` drafted in `RFC-002` LLD §8.)*
+- **Known Gaps:** Product card `onPress` and header cart `onPressCart` are no-ops (`ProductDetailsScreen` and `CartScreen` are out of scope for this phase). Language switcher (`English`/`العربية`) and address CRUD (`POST`/`DELETE /api/v1/addresses`) are deferred to future RFCs.

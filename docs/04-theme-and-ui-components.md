@@ -115,7 +115,7 @@ Pre-bound token bundles for: `bottomTabBar`, `searchHeader`, `productCard`, `cat
 | --- | --- | --- |
 | `AppButton` | `lib/core/components/AppButton.tsx` | Accessible button with `primary`, `inverse`, `compact`, and `outline` variants, loading spinner, and optional RTL-mirrored icons. |
 | `AppImage` | `lib/core/components/AppImage.tsx` | Safe image wrapper supporting remote `uri` or `localSource`, loading shimmer background, and icon fallback on error/empty URI. |
-| `AppTextField` | `lib/core/components/AppTextField.tsx` | Labeled text input with `inverse` (auth) and `outlined` variants, inline validation error (`polite` live region), and password visibility toggle. |
+| `AppTextField` | `lib/core/components/AppTextField.tsx` | Labeled text input with `inverse` (auth) and `outlined` (profile/modal) variants, inline validation error (`polite` live region), password visibility toggle, and optional trailing action button. |
 | `BottomTabBar` | `lib/core/components/BottomTabBar.tsx` | Rounded brand-blue bottom tab bar (`Home`, `Categories`, `Favorite`, `Profile`) with safe-area bottom inset and active white circular indicator. |
 | `RouteSearchHeader` | `lib/core/components/RouteSearchHeader.tsx` | Shared commerce header with Route logo, pill search input, clear button, and cart icon button with tabular numeric badge (`99+` cap). |
 | `DefaultErrorView` | `lib/core/components/defaults/DefaultErrorView.tsx` | Centered error state displaying `AppError.message` and a Retry `AppButton`. |
@@ -167,29 +167,42 @@ export interface AppImageProps {
 ### 2.3 `AppTextField` (`lib/core/components/AppTextField.tsx`)
 
 ```ts
+export type AppTextFieldVariant = 'inverse' | 'outlined';
+
 export interface AppTextFieldProps {
-  readonly label: string;
-  readonly value: string;
-  readonly onChangeText: (text: string) => void;
-  readonly variant?: 'inverse' | 'outlined'; // default: 'inverse'
-  readonly placeholder?: string;
-  readonly error?: string | null;
-  readonly isPassword?: boolean; // default: false
-  readonly isPasswordVisible?: boolean; // default: false
-  readonly onTogglePasswordVisibility?: () => void;
-  readonly editable?: boolean; // default: true
-  readonly inputRef?: RefObject<ComponentRef<typeof TextInput> | null>;
-  readonly keyboardType?: KeyboardTypeOptions;
-  readonly autoCapitalize?: TextInputProps['autoCapitalize']; // default: 'none'
-  readonly textContentType?: TextInputProps['textContentType'];
-  readonly autoComplete?: TextInputProps['autoComplete'];
-  readonly returnKeyType?: ReturnKeyTypeOptions;
-  readonly onSubmitEditing?: () => void;
-  readonly onBlur?: () => void;
-  readonly testID?: string;
-  readonly trailingActionTestID?: string;
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  variant?: AppTextFieldVariant; // default: 'outlined'
+  placeholder?: string;
+  error?: string;
+  isPassword?: boolean; // default: false
+  isPasswordVisible?: boolean; // default: false
+  onTogglePasswordVisibility?: () => void;
+  passwordToggleLabel?: string;
+  editable?: boolean; // default: true
+  trailingActionIcon?: string;
+  trailingActionLabel?: string;
+  onTrailingActionPress?: () => void;
+  inputRef?: RefObject<ComponentRef<typeof TextInput> | null>;
+  keyboardType?: KeyboardTypeOptions;
+  autoCapitalize?: TextInputProps['autoCapitalize'];
+  textContentType?: TextInputProps['textContentType'];
+  autoComplete?: TextInputProps['autoComplete'];
+  returnKeyType?: ReturnKeyTypeOptions;
+  onSubmitEditing?: () => void;
+  onBlur?: () => void;
+  accessibilityHint?: string;
+  testID?: string;
+  trailingActionTestID?: string;
 }
 ```
+
+**Canonical token bindings:**
+- Surfaces & borders: `AppColors.surface`, `AppColors.borderMuted` (`outlined` default), `AppColors.borderStrong` (focused), `AppColors.borderError` (`outlined` error), `AppColors.borderErrorOnPrimary` (`inverse` error); `AppBorderWidths.thin` / `AppBorderWidths.medium`; `AppRadii.lg`.
+- Typography & ink: `AppTypography.bodyLarge` (`label`), `AppTypography.bodyMedium` (`input`), `AppTypography.bodySmall` (`errorText`), `AppColors.textPrimary`, `AppColors.textSecondary` (read-only), `AppColors.textInverse` (`inverse` label), `AppColors.textPlaceholder`, `AppColors.error` / `AppColors.errorOnPrimary`.
+- Spacing & touch targets: `AppSpacing.xs` / `AppSpacing.sm` / `AppSpacing.md`; `AppTouchTargets.minSize` (48 dp) and `AppTouchTargets.hitSlopIcon24` for password toggle and trailing action buttons; `AppIconSizes.lg` (eye toggle) / `AppIconSizes.sm` (trailing action).
+- Minimum heights: `54` (`outlined`), `56` (`inverse`). Renders deterministic error `testID` `${testID}.error`, password toggle fallback `${testID}.togglePassword`, and trailing action fallback `${testID}.trailingAction`.
 
 ### 2.4 `BottomTabBar` (`lib/core/components/BottomTabBar.tsx`)
 
@@ -303,4 +316,3 @@ All calls use `Snackbar.LENGTH_SHORT`.
 
 - `AppFontFamilies` (`Poppins`, `Cairo`) `.ttf` files are not yet bundled in `assets/fonts/`; the app currently falls back to system fonts until font linking is configured.
 - `AppColors` legacy aliases (`main`, `text`, `border`, `description`, `white`) remain for migration compatibility.
-- `ProfileTab.tsx` retains starter stub styling (`#cdff60`) verbatim per **`DEC-002`**.
