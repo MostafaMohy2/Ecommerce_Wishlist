@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
@@ -79,6 +79,8 @@ function renderTabBarIcon(routeName: keyof HomeTabParamList, focused: boolean) {
 export default function HomeScreen() {
   const dispatch = useAppDispatch();
   const cartCount = useAppSelector(selectCartItemCount);
+  const [activeTab, setActiveTab] = useState<keyof HomeTabParamList>('Home');
+  const showSearchHeader = activeTab !== 'Profile';
 
   useEffect(() => {
     dispatch(fetchCart());
@@ -86,8 +88,17 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.scaffold}>
-      <RouteSearchHeader cartCount={cartCount} />
+      {showSearchHeader ? <RouteSearchHeader cartCount={cartCount} /> : null}
       <Tab.Navigator
+        screenListeners={{
+          state: e => {
+            const navState = e.data.state;
+            const route = navState.routes[navState.index];
+            if (route?.name) {
+              setActiveTab(route.name as keyof HomeTabParamList);
+            }
+          },
+        }}
         screenOptions={({ route }) => ({
           tabBarActiveTintColor: TAB_TOKENS.inactiveIconColor,
           tabBarInactiveTintColor: TAB_TOKENS.inactiveIconColor,

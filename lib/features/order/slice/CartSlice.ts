@@ -133,7 +133,15 @@ export const removeFromCart = createCartThunk<string>(
 const CartSlice = createSlice({
     name: "cart",
     initialState,
-    reducers: {},
+    reducers: {
+        clearCart: (state) => {
+            state.cart = {};
+            state.isLoading = false;
+            state.error = null;
+            state.latestRequestByProduct = {};
+            state.snapshotsByProduct = {};
+        },
+    },
     extraReducers: (builder) => {
         builder
             // Fetch cart (never clears existing items while loading)
@@ -255,6 +263,8 @@ const CartSlice = createSlice({
             );
     },
 });
+
+export const {clearCart} = CartSlice.actions;
 
 export const selectCartItems = (state: {cart: CartSliceProps}) =>
     state.cart.cart;
